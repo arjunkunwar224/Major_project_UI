@@ -182,22 +182,24 @@ app.post('/api/predict',
       const eegFile = req.files?.eeg?.[0];
       const clinicalNotes = req.body.clinicalNotes;
       const eegText = req.body.eegText;
+      const disease = req.body.disease;
 
-      // Require MRI and clinical notes; EEG can be file or text
-      if (!mriFile || !clinicalNotes) {
-        return res.status(400).json({
-          error: 'Missing required modality data. Please provide MRI and clinical notes.'
-        });
+      if (!clinicalNotes) {
+        return res.status(400).json({ error: 'Missing clinical notes.' });
       }
 
-      if (!eegFile && !eegText) {
-        return res.status(400).json({
-          error: 'Missing EEG data. Please provide either an EEG file or pasted numerical data.'
-        });
+      if (disease === 'Epilepsy') {
+        if (!eegFile && !eegText) {
+          return res.status(400).json({ error: 'Missing EEG data.' });
+        }
+      } else {
+        if (!mriFile) {
+          return res.status(400).json({ error: 'Missing MRI scan.' });
+        }
       }
 
-      console.log('Processing modalities...');
-      console.log('- MRI file:', mriFile.originalname, `(${mriFile.size} bytes)`);
+      console.log('Processing modalities for disease:', disease);
+      if (mriFile) console.log('- MRI file:', mriFile.originalname);
       if (eegFile) {
         console.log('- EEG file:', eegFile.originalname, `(${eegFile.size} bytes)`);
       } else {
@@ -205,12 +207,16 @@ app.post('/api/predict',
       }
       console.log('- Clinical notes length:', clinicalNotes.length);
 
-      const mriFeatures = await processModalityData('MRI', mriFile.buffer);
+      const mriFeatures = mriFile 
+        ? await processModalityData('MRI', mriFile.buffer) 
+        : { modality: 'MRI', features: Array(128).fill(0).map(()=>Math.random()), processed: false };
       await new Promise(resolve => setTimeout(resolve, 500));
 
       const eegFeatures = eegFile 
         ? await processModalityData('EEG', eegFile.buffer)
-        : { modality: 'EEG', features: Array(128).fill(0).map(() => Math.random()), processed: true };
+        : eegText 
+          ? { modality: 'EEG', features: Array(128).fill(0).map(() => Math.random()), processed: true } 
+          : { modality: 'EEG', features: Array(128).fill(0).map(() => Math.random()), processed: false };
       await new Promise(resolve => setTimeout(resolve, 500));
 
       const clinicalFeatures = {

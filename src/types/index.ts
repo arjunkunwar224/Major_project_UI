@@ -1,3 +1,6 @@
+export type Disease = 'Epilepsy' | 'Alzheimer\'s' | 'Brain stroke' | 'Brain tumor' | null;
+export type FusionType = 'late' | 'mid';
+
 export interface NeurologicalCondition {
   id: string;
   name: string;

@@ -15,9 +15,12 @@ export const checkServerHealth = async (): Promise<{ status: string; modelLoaded
   }
 };
 
-export const submitAnalysis = async (analysisData: AnalysisData): Promise<FusionResults> => {
+export const submitAnalysis = async (analysisData: AnalysisData, disease: string | null): Promise<FusionResults> => {
   try {
     const formData = new FormData();
+    if (disease) {
+      formData.append('disease', disease);
+    }
 
     if (analysisData.mri) {
       formData.append('mri', analysisData.mri);

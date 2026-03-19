@@ -1,7 +1,11 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
-import { AnalysisData, FusionResults, ModalityStatus } from '../types';
+import { AnalysisData, FusionResults, ModalityStatus, Disease, FusionType } from '../types';
 
 interface AppContextType {
+  selectedDisease: Disease;
+  setSelectedDisease: (disease: Disease) => void;
+  fusionType: FusionType;
+  setFusionType: (type: FusionType) => void;
   analysisData: AnalysisData;
   setAnalysisData: (data: AnalysisData) => void;
   fusionResults: FusionResults | null;
@@ -29,6 +33,9 @@ interface AppProviderProps {
 }
 
 export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
+  const [selectedDisease, setSelectedDisease] = useState<Disease>('Alzheimer\'s');
+  const [fusionType, setFusionType] = useState<FusionType>('late');
+
   const [analysisData, setAnalysisData] = useState<AnalysisData>({
     mri: null,
     eeg: null,
@@ -47,6 +54,10 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
 
   return (
     <AppContext.Provider value={{
+      selectedDisease,
+      setSelectedDisease,
+      fusionType,
+      setFusionType,
       analysisData,
       setAnalysisData,
       fusionResults,

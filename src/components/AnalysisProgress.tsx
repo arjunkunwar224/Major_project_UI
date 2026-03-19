@@ -4,11 +4,11 @@ import { useAppContext } from '../context/AppContext';
 import { submitAnalysis } from '../services/apiService';
 
 const AnalysisProgress: React.FC = () => {
-  const { analysisData, setCurrentStep, setFusionResults } = useAppContext();
+  const { analysisData, setCurrentStep, setFusionResults, selectedDisease } = useAppContext();
   const [currentStage, setCurrentStage] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
-  const stages = [
+  const allStages = [
     {
       id: 'preprocessing',
       title: 'Preprocessing Data',
@@ -46,6 +46,12 @@ const AnalysisProgress: React.FC = () => {
     }
   ];
 
+  const stages = allStages.filter(stage => {
+    if (stage.id === 'mri-analysis') return selectedDisease !== 'Epilepsy';
+    if (stage.id === 'eeg-analysis') return selectedDisease === 'Epilepsy';
+    return true;
+  });
+
   useEffect(() => {
     let isMounted = true;
     let timer: NodeJS.Timeout;
@@ -61,7 +67,7 @@ const AnalysisProgress: React.FC = () => {
       }, 2000);
 
       try {
-        const results = await submitAnalysis(analysisData);
+        const results = await submitAnalysis(analysisData, selectedDisease);
 
         if (isMounted) {
           clearInterval(timer);
@@ -89,7 +95,7 @@ const AnalysisProgress: React.FC = () => {
       isMounted = false;
       if (timer) clearInterval(timer);
     };
-  }, [analysisData, setCurrentStep, setFusionResults]);
+  }, [analysisData, selectedDisease, setCurrentStep, setFusionResults]);
 
   if (error) {
     return (
